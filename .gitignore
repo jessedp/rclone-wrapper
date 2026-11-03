@@ -2,4 +2,5 @@
 logs/
 config/*.sh
 config/*.txt
+config/*.bak*
 inc/local.sh
