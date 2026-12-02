@@ -104,11 +104,16 @@ backup() {
     # The rclone call sits inside an `if` so that a non-zero exit reaches the
     # FAILURE branch instead of aborting the whole script via `set -e` (which
     # used to skip finish()/notifyFailure() entirely, i.e. failures were silent).
+    #
+    # --fast-list: list the destination in one pass (1,000 objects per request)
+    # instead of one request per directory. On S3 a LIST is billed like a PUT, so
+    # a tree of 150k one-file directories cost ~$0.75 per run without it.
     if (set -x; \
         /usr/bin/time -v -o "$LOGFILE" -a \
         $NICE_CMD rclone sync "$SOURCE_PATH" "$DESTINATION_PATH" \
             --config "$RCLONE_CONFIG_PATH" \
             --delete-excluded \
+            --fast-list \
             --filter-from "$SCRIPT_HOME/config/$FILTER_FILE" \
             --log-file="$LOGFILE" \
             --log-level INFO \
